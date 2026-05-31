@@ -1,20 +1,18 @@
 import { Router } from 'express';
 import {
-  getAllTrelloCompanies,
-  getTrelloCompanyById,
-  postTrelloCompany,
-  putTrelloCompany,
-  deleteTrelloCompany,
-  getTrelloCompaniesByCountry
+  crearTrello,
+  obtenerTrellos,
+  obtenerTrelloPorId,
+  actualizarTrello,
+  eliminarTrello
 } from '../controllers/trello.controllers.js';
 
 const router = Router();
 
-router.get('/', getAllTrelloCompanies);
-router.post('/', postTrelloCompany);
-router.get('/pais/:pais', getTrelloCompaniesByCountry);
-router.get('/:id', getTrelloCompanyById);
-router.put('/:id', putTrelloCompany);
-router.delete('/:id', deleteTrelloCompany);
+router.post('/', crearTrello);
+router.get('/', obtenerTrellos);
+router.get('/:id', obtenerTrelloPorId);
+router.put('/:id', actualizarTrello);
+router.delete('/:id', eliminarTrello);
 
 export default router;

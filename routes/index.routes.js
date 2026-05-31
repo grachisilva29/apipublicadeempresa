@@ -1,18 +1,16 @@
 import { Router } from 'express';
 import trelloRoutes from './trello.routes.js';
 
-const indexRoutes = Router();
+const router = Router();
 
-indexRoutes.get('/', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'API Trello Backend funcionando correctamente',
-    endpoints: {
-      trello: '/api/trello'
-    }
+router.get('/', (req, res) => {
+  res.json({
+    ok: true,
+    mensaje: 'API publica de empresas funcionando correctamente',
+    proyecto: 'CRUD Trello - Tableros colaborativos'
   });
 });
 
-indexRoutes.use('/trello', trelloRoutes);
+router.use('/trello', trelloRoutes);
 
-export default indexRoutes;
+export default router;

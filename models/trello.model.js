@@ -2,59 +2,79 @@ import mongoose from 'mongoose';
 
 const trelloSchema = new mongoose.Schema(
   {
-    nombreEmpresa: {
+    nombreTablero: {
       type: String,
-      required: [true, 'El nombre de la empresa es obligatorio'],
+      required: [true, 'El nombre del tablero es obligatorio'],
       trim: true,
-      default: 'Trello'
+      minlength: [3, 'El nombre del tablero debe tener al menos 3 caracteres']
     },
-    industria: {
+    equipo: {
       type: String,
-      required: [true, 'La industria es obligatoria'],
+      required: [true, 'El equipo encargado es obligatorio'],
       trim: true
     },
-    sede: {
+    responsable: {
       type: String,
-      required: [true, 'La sede es obligatoria'],
+      required: [true, 'El responsable del tablero es obligatorio'],
       trim: true
     },
-    pais: {
+    categoriaProyecto: {
       type: String,
-      required: [true, 'El pais es obligatorio'],
-      trim: true
+      required: [true, 'La categoria del proyecto es obligatoria'],
+      enum: [
+        'Academico',
+        'Empresarial',
+        'Marketing',
+        'Desarrollo Web',
+        'Diseno',
+        'Investigacion',
+        'Personal'
+      ]
+    },
+    listasActivas: {
+      type: Number,
+      required: [true, 'La cantidad de listas activas es obligatoria'],
+      min: [1, 'Debe existir al menos una lista activa']
+    },
+    tarjetasTotales: {
+      type: Number,
+      required: [true, 'La cantidad de tarjetas es obligatoria'],
+      min: [0, 'La cantidad de tarjetas no puede ser negativa']
+    },
+    tareasCompletadas: {
+      type: Number,
+      required: [true, 'La cantidad de tareas completadas es obligatoria'],
+      min: [0, 'La cantidad de tareas completadas no puede ser negativa']
+    },
+    prioridad: {
+      type: String,
+      required: [true, 'La prioridad es obligatoria'],
+      enum: ['Baja', 'Media', 'Alta', 'Urgente']
+    },
+    estadoProyecto: {
+      type: String,
+      required: [true, 'El estado del proyecto es obligatorio'],
+      enum: ['Pendiente', 'En progreso', 'En revision', 'Completado', 'Archivado'],
+      default: 'Pendiente'
+    },
+    fechaInicio: {
+      type: Date,
+      required: [true, 'La fecha de inicio es obligatoria']
+    },
+    fechaEntrega: {
+      type: Date,
+      required: [true, 'La fecha de entrega es obligatoria']
     },
     descripcion: {
       type: String,
-      required: [true, 'La descripcion es obligatoria'],
-      trim: true
-    },
-    sitioWeb: {
-      type: String,
-      required: [true, 'El sitio web es obligatorio'],
-      trim: true
-    },
-    numeroEmpleados: {
-      type: Number,
-      required: [true, 'El numero de empleados es obligatorio'],
-      min: [0, 'El numero de empleados no puede ser negativo']
-    },
-    ingresosAnuales: {
-      type: Number,
-      required: [true, 'Los ingresos anuales son obligatorios'],
-      min: [0, 'Los ingresos anuales no pueden ser negativos']
-    },
-    estado: {
-      type: String,
-      enum: ['Activa', 'Inactiva', 'En expansi\u00f3n', 'En expansion'],
-      default: 'Activa'
-    },
-    fechaFundacion: {
-      type: Date,
-      required: [true, 'La fecha de fundacion es obligatoria']
+      required: [true, 'La descripcion del tablero es obligatoria'],
+      trim: true,
+      maxlength: [500, 'La descripcion no puede superar los 500 caracteres']
     }
   },
   {
-    timestamps: true
+    timestamps: true,
+    versionKey: false
   }
 );
 

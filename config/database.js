@@ -1,17 +1,14 @@
 import mongoose from 'mongoose';
 
-const conectarMongoDB = async () => {
+const conectarDB = async () => {
   try {
-    const mongoUri =
-      process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/BackendTrello';
+    await mongoose.connect(process.env.MONGO_URI);
 
-    await mongoose.connect(mongoUri);
-
-    console.log('Conexion a MongoDB exitosa');
+    console.log('Conexion a MongoDB realizada correctamente');
   } catch (error) {
     console.error('Error al conectar con MongoDB:', error.message);
     process.exit(1);
   }
 };
 
-export { conectarMongoDB };
+export default conectarDB;

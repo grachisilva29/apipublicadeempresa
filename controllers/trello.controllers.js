@@ -1,184 +1,118 @@
-import mongoose from 'mongoose';
 import Trello from '../models/trello.model.js';
 
-const getAllTrelloCompanies = async (req, res) => {
+export const crearTrello = async (req, res) => {
   try {
-    const registros = await Trello.find().sort({ createdAt: -1 });
-
-    return res.status(200).json({
-      success: true,
-      count: registros.length,
-      data: registros
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Error al obtener los registros de Trello'
-    });
-  }
-};
-
-const getTrelloCompanyById = async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: 'ID invalido'
-      });
-    }
-
-    const registro = await Trello.findById(id);
-
-    if (!registro) {
-      return res.status(404).json({
-        success: false,
-        message: 'Registro de Trello no encontrado'
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      data: registro
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Error al obtener el registro de Trello'
-    });
-  }
-};
-
-const postTrelloCompany = async (req, res) => {
-  try {
-    const nuevoRegistro = new Trello(req.body);
-    const registroGuardado = await nuevoRegistro.save();
+    const nuevoTablero = await Trello.create(req.body);
 
     return res.status(201).json({
-      success: true,
-      message: 'Registro de Trello creado correctamente',
-      data: registroGuardado
+      ok: true,
+      mensaje: 'Tablero de Trello creado correctamente',
+      data: nuevoTablero
     });
   } catch (error) {
-    if (error.name === 'ValidationError') {
-      return res.status(400).json({
-        success: false,
-        message: 'Error de validacion',
-        errors: Object.values(error.errors).map((err) => err.message)
-      });
-    }
-
-    return res.status(500).json({
-      success: false,
-      message: 'Error al crear el registro de Trello'
+    return res.status(400).json({
+      ok: false,
+      mensaje: 'Error al crear el tablero de Trello',
+      error: error.message
     });
   }
 };
 
-const putTrelloCompany = async (req, res) => {
+export const obtenerTrellos = async (req, res) => {
   try {
-    const { id } = req.params;
+    const tableros = await Trello.find().sort({ createdAt: -1 });
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: 'ID invalido'
-      });
-    }
-
-    const registroActualizado = await Trello.findByIdAndUpdate(id, req.body, {
-      returnDocument: 'after',
-      runValidators: true
+    return res.status(200).json({
+      ok: true,
+      cantidad: tableros.length,
+      data: tableros
     });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      mensaje: 'Error al obtener los tableros de Trello',
+      error: error.message
+    });
+  }
+};
 
-    if (!registroActualizado) {
+export const obtenerTrelloPorId = async (req, res) => {
+  try {
+    const tablero = await Trello.findById(req.params.id);
+
+    if (!tablero) {
       return res.status(404).json({
-        success: false,
-        message: 'Registro de Trello no encontrado'
+        ok: false,
+        mensaje: 'Tablero de Trello no encontrado'
       });
     }
 
     return res.status(200).json({
-      success: true,
-      message: 'Registro de Trello actualizado correctamente',
-      data: registroActualizado
+      ok: true,
+      data: tablero
     });
   } catch (error) {
-    if (error.name === 'ValidationError') {
-      return res.status(400).json({
-        success: false,
-        message: 'Error de validacion',
-        errors: Object.values(error.errors).map((err) => err.message)
-      });
-    }
-
     return res.status(500).json({
-      success: false,
-      message: 'Error al actualizar el registro de Trello'
+      ok: false,
+      mensaje: 'Error al buscar el tablero de Trello',
+      error: error.message
     });
   }
 };
 
-const deleteTrelloCompany = async (req, res) => {
+export const actualizarTrello = async (req, res) => {
   try {
-    const { id } = req.params;
+    const tableroActualizado = await Trello.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      {
+        new: true,
+        runValidators: true
+      }
+    );
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: 'ID invalido'
-      });
-    }
-
-    const registroEliminado = await Trello.findByIdAndDelete(id);
-
-    if (!registroEliminado) {
+    if (!tableroActualizado) {
       return res.status(404).json({
-        success: false,
-        message: 'Registro de Trello no encontrado'
+        ok: false,
+        mensaje: 'Tablero de Trello no encontrado para actualizar'
       });
     }
 
     return res.status(200).json({
-      success: true,
-      message: 'Registro de Trello eliminado correctamente',
-      data: registroEliminado
+      ok: true,
+      mensaje: 'Tablero de Trello actualizado correctamente',
+      data: tableroActualizado
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Error al eliminar el registro de Trello'
+    return res.status(400).json({
+      ok: false,
+      mensaje: 'Error al actualizar el tablero de Trello',
+      error: error.message
     });
   }
 };
 
-const getTrelloCompaniesByCountry = async (req, res) => {
+export const eliminarTrello = async (req, res) => {
   try {
-    const { pais } = req.params;
+    const tableroEliminado = await Trello.findByIdAndDelete(req.params.id);
 
-    const registros = await Trello.find({
-      pais: { $regex: pais, $options: 'i' }
-    });
+    if (!tableroEliminado) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'Tablero de Trello no encontrado para eliminar'
+      });
+    }
 
     return res.status(200).json({
-      success: true,
-      count: registros.length,
-      data: registros
+      ok: true,
+      mensaje: 'Tablero de Trello eliminado correctamente',
+      data: tableroEliminado
     });
   } catch (error) {
     return res.status(500).json({
-      success: false,
-      message: 'Error al filtrar registros de Trello por pais'
+      ok: false,
+      mensaje: 'Error al eliminar el tablero de Trello',
+      error: error.message
     });
   }
-};
-
-export {
-  getAllTrelloCompanies,
-  getTrelloCompanyById,
-  postTrelloCompany,
-  putTrelloCompany,
-  deleteTrelloCompany,
-  getTrelloCompaniesByCountry
 };
